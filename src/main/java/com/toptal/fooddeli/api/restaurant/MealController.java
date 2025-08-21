@@ -1,9 +1,9 @@
-package com.toptal.fooddeli.restaurants.controller;
+package com.toptal.fooddeli.api.restaurant;
 
 import com.toptal.fooddeli.restaurants.dto.MealDto;
 import com.toptal.fooddeli.restaurants.entity.Meal;
 import com.toptal.fooddeli.restaurants.service.MealService;
-import com.toptal.fooddeli.util.CustomUserDetails;
+import com.toptal.fooddeli.config.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;

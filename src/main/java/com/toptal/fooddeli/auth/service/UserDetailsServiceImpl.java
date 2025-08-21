@@ -1,6 +1,6 @@
 package com.toptal.fooddeli.auth.service;
 
-import com.toptal.fooddeli.util.CustomUserDetails;
+import com.toptal.fooddeli.config.CustomUserDetails;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

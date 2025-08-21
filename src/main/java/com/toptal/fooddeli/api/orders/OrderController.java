@@ -1,9 +1,9 @@
-package com.toptal.fooddeli.orders.controller;
+package com.toptal.fooddeli.api.orders;
 
 import com.toptal.fooddeli.auth.constant.Role;
 import com.toptal.fooddeli.orders.entity.Order;
 import com.toptal.fooddeli.orders.service.OrderService;
-import com.toptal.fooddeli.util.CustomUserDetails;
+import com.toptal.fooddeli.config.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

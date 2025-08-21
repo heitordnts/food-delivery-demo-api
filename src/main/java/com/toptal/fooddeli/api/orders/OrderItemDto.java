@@ -1,6 +1,5 @@
-package com.toptal.fooddeli.orders.controller;
+package com.toptal.fooddeli.api.orders;
 
-import com.toptal.fooddeli.orders.entity.Order;
 import com.toptal.fooddeli.orders.entity.OrderItem;
 
 public record OrderItemDto(

@@ -1,9 +1,9 @@
-package com.toptal.fooddeli.restaurants.controller;
+package com.toptal.fooddeli.api.restaurant;
 
 
 import com.toptal.fooddeli.restaurants.dto.MealDto;
 import com.toptal.fooddeli.restaurants.entity.Meal;
-import com.toptal.fooddeli.util.CustomUserDetails;
+import com.toptal.fooddeli.config.CustomUserDetails;
 import com.toptal.fooddeli.restaurants.dto.RestaurantDto;
 import com.toptal.fooddeli.restaurants.entity.Restaurant;
 import com.toptal.fooddeli.restaurants.service.MealService;

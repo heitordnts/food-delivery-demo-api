@@ -1,6 +1,5 @@
-package com.toptal.fooddeli.orders.controller;
+package com.toptal.fooddeli.api.orders;
 
-import com.toptal.fooddeli.orders.entity.OrderItem;
 import com.toptal.fooddeli.orders.entity.OrderStatusHistory;
 
 import java.time.LocalDateTime;

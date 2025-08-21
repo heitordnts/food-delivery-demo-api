@@ -1,11 +1,10 @@
 package com.toptal.fooddeli.auth.service;
 
 
-import com.toptal.fooddeli.util.CustomUserDetails;
+import com.toptal.fooddeli.config.CustomUserDetails;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -14,8 +13,6 @@ import com.toptal.fooddeli.auth.entity.User;
 import com.toptal.fooddeli.auth.repository.UserRepository;
 
 import jakarta.transaction.Transactional;
-
-import java.util.Arrays;
 
 @Service
 public class AuthService {

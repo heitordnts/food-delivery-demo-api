@@ -1,10 +1,7 @@
-package com.toptal.fooddeli.orders.controller;
+package com.toptal.fooddeli.api.orders;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.toptal.fooddeli.orders.entity.Order;
-import com.toptal.fooddeli.orders.entity.OrderStatusHistory;
-import com.toptal.fooddeli.restaurants.dto.MealDto;
-import com.toptal.fooddeli.restaurants.entity.Meal;
 
 import java.math.BigDecimal;
 import java.util.List;

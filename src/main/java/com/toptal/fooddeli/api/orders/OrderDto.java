@@ -1,4 +1,4 @@
-package com.toptal.fooddeli.orders.controller;
+package com.toptal.fooddeli.api.orders;
 
 import java.math.BigDecimal;
 import java.util.List;

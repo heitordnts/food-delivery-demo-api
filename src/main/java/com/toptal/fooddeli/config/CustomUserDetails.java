@@ -1,4 +1,4 @@
-package com.toptal.fooddeli.util;
+package com.toptal.fooddeli.config;
 
 import com.toptal.fooddeli.auth.constant.Role;
 import com.toptal.fooddeli.auth.entity.User;

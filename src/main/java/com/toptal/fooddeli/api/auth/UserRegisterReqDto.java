@@ -1,4 +1,4 @@
-package com.toptal.fooddeli.auth.controller;
+package com.toptal.fooddeli.api.auth;
 
 public record UserRegisterReqDto(String email, String password, String role) {
 }
