@@ -29,6 +29,7 @@ public class RestaurantController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('OWNER','CUSTOMER')")
     public List<RestaurantDto> getAllRestaurants(@AuthenticationPrincipal CustomUserDetails user) {
         if (user.getRole().name().equals("OWNER")) {
             return restaurantService.getRestaurantsByOwner(user.getId())
@@ -44,7 +45,7 @@ public class RestaurantController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER')")
     public RestaurantDto createRestaurant(@Valid @RequestBody RestaurantDto dto,
                                           @AuthenticationPrincipal CustomUserDetails user) {
 
@@ -55,7 +56,7 @@ public class RestaurantController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER')")
     public RestaurantDto updateRestaurant(@PathVariable Long id,
                                           @Valid @RequestBody RestaurantDto dto,
                                           @AuthenticationPrincipal User user) {
@@ -64,23 +65,23 @@ public class RestaurantController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER')")
     public void deleteRestaurant(@PathVariable Long id,
                                  @AuthenticationPrincipal CustomUserDetails user) {
         restaurantService.deleteRestaurant(id, user.getId());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER')")
     public RestaurantDto getRestaurant(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails user) {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
         return RestaurantDto.fromEntity(restaurant);
     }
 
     @PostMapping("/{id}/meals")
-    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER')")
     public MealDto addMealsToRestaurant(@PathVariable Long id, @RequestBody MealDto dto, @AuthenticationPrincipal CustomUserDetails user) {
-        Meal meal = mealService.createMeal(dto);
+        Meal meal = mealService.createMeal(dto, user.getId());
         return MealDto.fromEntity(meal);
     }
 }

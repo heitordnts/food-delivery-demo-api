@@ -1,5 +1,6 @@
 package com.toptal.fooddeli.orders.service;
 
+import com.toptal.fooddeli.api.orders.OrderItemDto;
 import com.toptal.fooddeli.auth.entity.User;
 import com.toptal.fooddeli.auth.repository.UserRepository;
 import com.toptal.fooddeli.orders.constant.OrderStatus;
@@ -17,8 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +31,7 @@ public class OrderService {
     private final CouponRepository couponRepository;
 
     @Transactional
-    public Order createOrder(Long customerId, Long restaurantId, List<Long> mealIds, String couponCode, BigDecimal tip) {
+    public Order createOrder(Long customerId, Long restaurantId, List<OrderItemDto> orderItems, String couponCode, BigDecimal tip) {
         User customer = userRepository.findById(customerId)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
@@ -41,21 +42,29 @@ public class OrderService {
         order.setCustomer(customer);
         order.setRestaurant(restaurant);
 
-        BigDecimal total = restaurant.getMeals().stream()
-                .filter(meal -> mealIds.contains(meal.getId()))
-                .map(Meal::getPrice)
-                .reduce(BigDecimal::add)
-                .orElseThrow();
+        BigDecimal total = BigDecimal.valueOf(0.0);
 
+        Map<Long, Meal> restaurantMeals = new HashMap<>();
+        for (var meal : restaurant.getMeals()) {
+            restaurantMeals.putIfAbsent(meal.getId(), meal);
+        }
+        for (OrderItemDto item : orderItems) {
+            if (restaurantMeals.containsKey(item.mealId())) {
+                var price = restaurantMeals.get(item.mealId()).getPrice();
+                var quantity = BigDecimal.valueOf(item.quantity());
+                total = total.add(price.multiply(quantity));
+            }
+        }
         order.setTotal(total);
 
         if (couponCode != null) {
-            Coupon coupon = couponRepository.findByCode(couponCode)
-                    .orElseThrow(() -> new EntityNotFoundException("Coupon not found"));
-            order.setCoupon(coupon);
-            double discount = coupon.getPercentDiscount()/100.0;
-            total = total.subtract(total.multiply(BigDecimal.valueOf(discount)));
-            order.setTotal(total);
+            Optional<Coupon> coupon = couponRepository.findByCode(couponCode);
+            if (coupon.isPresent()) {
+                order.setCoupon(coupon.get());
+                double discount = coupon.get().getPercentDiscount() / 100.0;
+                total = total.subtract(total.multiply(BigDecimal.valueOf(discount)));
+                order.setTotal(total);
+            }
         }
 
         OrderStatusHistory firstStatusRecord = OrderStatusHistory.with(order);
@@ -70,23 +79,24 @@ public class OrderService {
                 .orElseThrow(() -> new EntityNotFoundException("Order not found"));
 
         OrderStatus changeTo = OrderStatus.valueOf(newStatus);
-        if(!order.getStatus().canTransitionTo(changeTo)){
+        if (!order.getStatus().canTransitionTo(changeTo)) {
             throw new IllegalArgumentException("Can't transition to this status");
         }
 
-        order.setStatus(changeTo);
+        order.getHistory().getLast().setFinishedAt(LocalDateTime.now());
 
+        order.setStatus(changeTo);
         OrderStatusHistory newStatusHistory = OrderStatusHistory.with(order);
         order.addStatusHistory(newStatusHistory);
         return orderRepository.save(order);
     }
 
     public List<Order> getOrdersForRestaurant(Long ownerId, Long restaurantId) {
-       var result = orderRepository.findByRestaurantId(restaurantId);
-       if(!result.isEmpty() && result.getFirst().getRestaurant().getOwnerId().equals(ownerId)){
-           return result;
-       }
-       return new ArrayList<>();
+        var result = orderRepository.findByRestaurantId(restaurantId);
+        if (!result.isEmpty() && result.getFirst().getRestaurant().getOwnerId().equals(ownerId)) {
+            return result;
+        }
+        return new ArrayList<>();
     }
 
     public List<Order> getOrdersForCustomer(Long customerId) {

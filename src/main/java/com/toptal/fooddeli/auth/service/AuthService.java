@@ -5,6 +5,7 @@ import com.toptal.fooddeli.config.CustomUserDetails;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -52,6 +53,12 @@ public class AuthService {
 
         String role = principal.getRole().name();
         return jwtService.generateToken(principal.getUsername(), role);
+    }
+
+    public User getAuthenticatedUser() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        var userDetails =  (CustomUserDetails) authentication.getPrincipal();
+        return userDetails.getUser();
     }
 
 }

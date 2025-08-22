@@ -21,7 +21,9 @@ public class OrderStatusHistory {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
-    private LocalDateTime updatedAt;
+    private LocalDateTime createdAt;
+
+    private LocalDateTime finishedAt;
 
     @ManyToOne
     @JoinColumn(name = "order_id", nullable = false)
@@ -30,7 +32,8 @@ public class OrderStatusHistory {
     public static OrderStatusHistory with(Order relatedOrder){
         return OrderStatusHistory.builder()
                 .order(relatedOrder)
-                .updatedAt(LocalDateTime.now())
+                .createdAt(LocalDateTime.now())
+                .finishedAt(null)
                 .status(relatedOrder.getStatus())
                 .build();
     }

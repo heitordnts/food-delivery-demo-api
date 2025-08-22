@@ -1,5 +1,7 @@
 package com.toptal.fooddeli.auth.service;
 
+import com.toptal.fooddeli.api.admin.UserDto;
+import com.toptal.fooddeli.auth.constant.Role;
 import com.toptal.fooddeli.auth.entity.User;
 import com.toptal.fooddeli.auth.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -52,5 +54,36 @@ public class UserService {
             throw new IllegalStateException("Built-in admin cannot be deleted");
         }
         userRepository.delete(user);
+    }
+
+    @Transactional
+    public User createUser(UserDto dto) {
+        if (userRepository.existsByEmail(dto.getEmail())) {
+            throw new IllegalArgumentException("Email already in use");
+        }
+        User user = User.builder()
+                .email(dto.getEmail())
+                        .role(Role.valueOf(dto.getRole()))
+                        .blocked(false)
+                        .build();
+        return userRepository.save(user);
+    }
+
+    @Transactional
+    public User updateUser(Long id, UserDto updatedUser) {
+        User user = findById(id);
+
+        if (BUILT_IN_ADMIN_EMAIL.equals(user.getEmail())) {
+            throw new IllegalStateException("Built-in admin cannot be modified");
+        }
+        var email = updatedUser.getEmail();
+        if (email != null && !email.equals(user.getEmail()) && userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("Email already in use");
+        }
+
+        if (email != null) user.setEmail(email);
+        if (updatedUser.getRole() != null) user.setRole(Role.valueOf(updatedUser.getRole()));
+
+        return userRepository.save(user);
     }
 }

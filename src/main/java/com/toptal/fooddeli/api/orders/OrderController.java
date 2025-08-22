@@ -6,6 +6,7 @@ import com.toptal.fooddeli.orders.service.OrderService;
 import com.toptal.fooddeli.config.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,10 +21,12 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    public ResponseEntity<OrderResponseDto> createOrder(@RequestBody OrderDto request) {
-        Order order = orderService.createOrder(request.userId(),
+    @PreAuthorize("hasAnyRole('CUSTOMER')")
+    public ResponseEntity<OrderResponseDto> createOrder(@RequestBody OrderDto request,
+                                                        @AuthenticationPrincipal CustomUserDetails user) {
+        Order order = orderService.createOrder(user.getId(),
                 request.restaurantId(),
-                request.items().stream().map(OrderItemDto::mealId).toList(),
+                request.meals(),
                 request.coupomCode(),
                 request.tip());
 

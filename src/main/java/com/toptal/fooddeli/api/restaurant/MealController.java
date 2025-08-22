@@ -16,24 +16,19 @@ import org.springframework.web.bind.annotation.*;
 public class MealController {
     private final MealService mealService;
 
-
-    // -------------------- UPDATE MEAL --------------------
     @PutMapping("/meals/{mealId}")
-    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER')")
     public MealDto updateMeal(@PathVariable Long mealId,
                               @Valid @RequestBody MealDto dto,
                               @AuthenticationPrincipal CustomUserDetails user) {
-        //certify if restaunt is owned by user
 
-        Meal saved = mealService.updateMeal(dto);
+        Meal saved = mealService.updateMeal(mealId, dto, user.getUser());
         return MealDto.fromEntity(saved);
     }
-
-    // -------------------- DELETE MEAL --------------------
     @DeleteMapping("/meals/{mealId}")
-    @PreAuthorize("hasAnyRole('RESTAURANT_OWNER','ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER')")
     public void deleteMeal(@PathVariable Long mealId,
                            @AuthenticationPrincipal CustomUserDetails user) {
-        mealService.deleteMeal(mealId);
+        mealService.deleteMeal(mealId,user.getUser());
     }
 }

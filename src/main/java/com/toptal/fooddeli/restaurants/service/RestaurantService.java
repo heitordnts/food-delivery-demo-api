@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -52,6 +53,13 @@ public class RestaurantService {
         restaurantRepository.delete(restaurant);
     }
 
+    public void deleteRestaurantAsAdmin(Long id) {
+        Restaurant restaurant = restaurantRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));
+
+        restaurantRepository.delete(restaurant);
+    }
+
     public List<Restaurant> getAllRestaurants() {
         return restaurantRepository.findAll();
     }
@@ -63,5 +71,9 @@ public class RestaurantService {
 
     public List<Restaurant> getRestaurantsByOwner(Long ownerId){
        return restaurantRepository.findByOwnerId(ownerId);
+    }
+
+    public List<Restaurant> findAll() {
+        return restaurantRepository.findAll();
     }
 }

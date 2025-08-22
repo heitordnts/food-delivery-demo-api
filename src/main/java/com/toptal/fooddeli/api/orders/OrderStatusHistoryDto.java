@@ -6,13 +6,15 @@ import java.time.LocalDateTime;
 
 public record OrderStatusHistoryDto(
         String status,
-        LocalDateTime updatedAt
+        LocalDateTime createdAt,
+        LocalDateTime finishedAt
 ) {
 
     public static OrderStatusHistoryDto fromEntity(OrderStatusHistory entity) {
         return new OrderStatusHistoryDto(
                 entity.getStatus().name(),
-                entity.getUpdatedAt()
+                entity.getCreatedAt(),
+                entity.getFinishedAt()
         );
     }
 }
