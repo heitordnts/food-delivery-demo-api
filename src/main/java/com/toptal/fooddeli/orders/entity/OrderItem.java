@@ -28,4 +28,11 @@ public class OrderItem {
     private Integer quantity;
 
     private BigDecimal price;
+
+    public static OrderItem of(Long id, Meal meal, Integer quantity) {
+       return OrderItem.builder().id(id).meal(meal).quantity(quantity).build();
+    }
+    public static OrderItem of(Order order, Meal meal, Integer quantity) {
+        return OrderItem.builder().order(order).meal(meal).quantity(quantity).price(meal.getPrice()).build();
+    }
 }

@@ -1,11 +1,13 @@
 package com.toptal.fooddeli.orders.service;
 
 import com.toptal.fooddeli.api.orders.OrderItemDto;
+import com.toptal.fooddeli.auth.constant.Role;
 import com.toptal.fooddeli.auth.entity.User;
 import com.toptal.fooddeli.auth.repository.UserRepository;
 import com.toptal.fooddeli.orders.constant.OrderStatus;
 import com.toptal.fooddeli.orders.entity.Coupon;
 import com.toptal.fooddeli.orders.entity.Order;
+import com.toptal.fooddeli.orders.entity.OrderItem;
 import com.toptal.fooddeli.orders.entity.OrderStatusHistory;
 import com.toptal.fooddeli.orders.repository.CouponRepository;
 import com.toptal.fooddeli.orders.repository.OrderRepository;
@@ -14,61 +16,80 @@ import com.toptal.fooddeli.restaurants.entity.Restaurant;
 import com.toptal.fooddeli.restaurants.repository.RestaurantRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class OrderService {
 
     private final RestaurantRepository restaurantRepository;
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
     private final CouponRepository couponRepository;
+    private final OrderPriceCalculator orderPriceCalculator;
 
     @Transactional
-    public Order createOrder(Long customerId, Long restaurantId, List<OrderItemDto> orderItems, String couponCode, BigDecimal tip) {
-        User customer = userRepository.findById(customerId)
+    public Order createOrder(CreateOrderCommand dto) {
+        User user = userRepository.findById(dto.getActorID())
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+        if (user.getRole() != Role.CUSTOMER) {
+            throw new UnauthorizedActionException("Only customers can place orders");
+        }
+        Restaurant restaurant = restaurantRepository.findById(dto.getRestaurantId())
                 .orElseThrow(() -> new EntityNotFoundException("Restaurant not found"));
 
+        Map<Long, Meal> restaurantMeals = restaurant.getMeals().stream()
+                .collect(Collectors.toMap(Meal::getId, Function.identity()));
+
         Order order = new Order();
-        order.setCustomer(customer);
+
+        List<OrderItem> items = new ArrayList<>();
+        for (OrderItemDto itemDto : dto.getOrderItems()) {
+            Meal meal = restaurantMeals.get(itemDto.mealId());
+            log.info("{}",meal.getId());
+            if (meal == null) {
+                log.warn("Skipping invalid meal ID {} for restaurant {}", itemDto.mealId(), restaurant.getId());
+                continue;
+            }
+            if (itemDto.quantity() <= 0) {
+                throw new IllegalArgumentException("Quantity must be positive for meal ID " + itemDto.mealId());
+            }
+            items.add(OrderItem.of(order,meal, itemDto.quantity()));
+        }
+
+        if (items.isEmpty()) {
+            throw new IllegalArgumentException("Order must contain at least one valid meal");
+        }
+
+        order.setCustomer(user);
         order.setRestaurant(restaurant);
+        order.getMeals().addAll(items);
 
-        BigDecimal total = BigDecimal.valueOf(0.0);
-
-        Map<Long, Meal> restaurantMeals = new HashMap<>();
-        for (var meal : restaurant.getMeals()) {
-            restaurantMeals.putIfAbsent(meal.getId(), meal);
-        }
-        for (OrderItemDto item : orderItems) {
-            if (restaurantMeals.containsKey(item.mealId())) {
-                var price = restaurantMeals.get(item.mealId()).getPrice();
-                var quantity = BigDecimal.valueOf(item.quantity());
-                total = total.add(price.multiply(quantity));
-            }
-        }
-        order.setTotal(total);
-
-        if (couponCode != null) {
-            Optional<Coupon> coupon = couponRepository.findByCode(couponCode);
-            if (coupon.isPresent()) {
-                order.setCoupon(coupon.get());
-                double discount = coupon.get().getPercentDiscount() / 100.0;
-                total = total.subtract(total.multiply(BigDecimal.valueOf(discount)));
-                order.setTotal(total);
+        Coupon coupon = null;
+        if (dto.getCouponCode() != null) {
+            var OptCoupon = couponRepository.findByCode(dto.getCouponCode());
+            if (OptCoupon.isPresent()) {
+                var value = OptCoupon.get();
+                order.setCoupon(value);
+                coupon = value;
             }
         }
 
-        OrderStatusHistory firstStatusRecord = OrderStatusHistory.with(order);
-        order.addStatusHistory(firstStatusRecord);
+        order.setTip(dto.getTip());
+        order.setTotal(orderPriceCalculator.calculateTotal(items, coupon, dto.getTip()));
+
+        OrderStatusHistory firstStatus = OrderStatusHistory.with(order);
+        order.addStatusHistory(firstStatus);
 
         return orderRepository.save(order);
     }
